@@ -1,0 +1,40 @@
+name: Send email with Galantis Engine
+description: Email yourself or your team from a workflow, for example when the tests fail.
+author: Galantis
+branding:
+  icon: mail
+  color: gray-dark
+inputs:
+  key:
+    description: The API key of your project, from a secret.
+    required: true
+  from:
+    description: Who the email is from, such as "CI <ci@news.yourshop.com>". Left out, it is your default sender.
+    required: false
+  to:
+    description: The address of one person, or of a group.
+    required: true
+  subject:
+    description: The subject.
+    required: true
+  text:
+    description: What the email says, as plain text. Give this, html, or both.
+    required: false
+  html:
+    description: What the email says, as HTML.
+    required: false
+  files:
+    description: Files to send along, one path or pattern per line, such as "reports/*.pdf".
+    required: false
+  category:
+    description: transactional, authentication or marketing.
+    required: false
+    default: transactional
+outputs:
+  id:
+    description: The id of the email. Your console and your webhooks know it by this.
+  status:
+    description: queued, refused, or waiting_for_approval. Empty when the call itself was not right.
+runs:
+  using: node24
+  main: main.mjs

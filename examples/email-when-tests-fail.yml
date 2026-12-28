@@ -1,0 +1,28 @@
+name: Tests
+
+on: push
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm test
+      - name: Email us when the tests fail
+        if: failure()
+        uses: GalantisHQ/galantis-engine-action@v1
+        with:
+          key: ${{ secrets.GALANTIS_API_KEY }}
+          from: CI <ci@news.yourshop.com>
+          to: team@yourshop.com
+          subject: Tests failed in ${{ github.repository }}
+          text: |
+            ${{ github.workflow }} failed on ${{ github.ref_name }}, after a push by ${{ github.actor }}.
+            ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}

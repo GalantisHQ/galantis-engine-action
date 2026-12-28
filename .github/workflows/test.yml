@@ -1,0 +1,43 @@
+name: Test
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts
+      - run: npm test
+
+  # One real step, with a sandbox key: nothing leaves. It waits for the secret GALANTIS_SANDBOX_KEY.
+  step:
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push'
+    env:
+      KEY: ${{ secrets.GALANTIS_SANDBOX_KEY }}
+    steps:
+      - uses: actions/checkout@v6
+      - id: email
+        if: env.KEY != ''
+        uses: ./
+        with:
+          key: ${{ env.KEY }}
+          to: delivered@test.galantisemail.com
+          subject: A step of a workflow
+          text: This is a test.
+          files: README.md
+      - if: env.KEY != ''
+        run: test "$STATUS" = queued
+        env:
+          STATUS: ${{ steps.email.outputs.status }}

@@ -1,0 +1,28 @@
+name: Weekly report
+
+on:
+  schedule:
+    - cron: '0 6 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: ./make-report.sh
+      - name: Email the report
+        id: email
+        uses: GalantisHQ/galantis-engine-action@v1
+        with:
+          key: ${{ secrets.GALANTIS_API_KEY }}
+          from: Reports <reports@news.yourshop.com>
+          to: ada@yourshop.com
+          subject: The report of this week
+          html: <p>Hi Ada, the report is with this email.</p>
+          files: |
+            reports/summary.pdf
+            reports/*.csv
+      - run: echo "Email ${{ steps.email.outputs.id }} is ${{ steps.email.outputs.status }}"
