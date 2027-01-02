@@ -43,6 +43,16 @@ Make a key in the [console](https://console.engine.galantis.com), and keep it as
 
 To try it first, use a sandbox key and write to `delivered@test.galantisemail.com`: nothing leaves. [How the sandbox works](https://www.galantis.com/engine/sandbox)
 
+## Test it on your own machine
+
+```bash
+git clone https://github.com/GalantisHQ/galantis-engine-action.git
+cd galantis-engine-action
+INPUT_KEY=gk_local INPUT_TO=team@example.com INPUT_SUBJECT="Tests failed" INPUT_TEXT="The tests failed on main." npx mocksend run --save mail -- node main.mjs
+```
+
+GitHub gives each input to the step as a name that starts with `INPUT_`, and here you do it yourself. Any key that starts with `gk_` will do. The email lands in [Mocksend by Galantis Engine](https://github.com/GalantisHQ/galantis-engine-mocksend), and nobody gets it. It stands in the folder `mail`.
+
 ## Inputs
 
 | Input | What it is |
